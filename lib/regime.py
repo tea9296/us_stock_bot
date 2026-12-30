@@ -1,15 +1,14 @@
 """Market volatility regime from VIX + dealer gamma exposure (GEX).
 
 This answers "how big will the moves be?", NOT "which way will it go?".
-Backtest on the S&P 500, 2018-01 to 2026-12, using the previous day's GEX
-(what we actually have at 06:00 Taipei):
+Backtest on the S&P 500, 2018-01 to 2026-12:
 
     level    share of days   next-day |move| >= 2%   next-day volatility
-    calm         63%                 1.6%                  12%
-    watch        24%                 9.2%                  20%
-    high         13%                27.7%                  38%
+    calm         63%                 1.7%                  12%
+    watch        23%                 9.4%                  20%
+    high         14%                26.9%                  37%
 
-Next-day direction is close to a coin flip in every level (53-56% up), so a
+Next-day direction is close to a coin flip in every level (52-56% up), so a
 "high" reading means "size down", not "sell".
 """
 from __future__ import annotations
@@ -21,8 +20,8 @@ import requests
 
 VIX_SYMBOL = "^VIX"
 # Daily file with columns date,price,dix,gex. It is refreshed around 18:00 New
-# York time, i.e. after our 22:00 UTC cron in winter, so GEX is often one
-# trading day old.
+# York time (07:00 Taipei in winter, 06:00 in summer), shortly before our cron.
+# If it is late we get the previous day's GEX, which backtests about the same.
 GEX_URL = "https://squeezemetrics.com/monitor/static/DIX.csv"
 # If the file stops updating, ignore it rather than trust old numbers.
 GEX_MAX_AGE_DAYS = 7

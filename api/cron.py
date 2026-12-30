@@ -1,4 +1,4 @@
-"""Vercel Cron handler — runs once per day at 22:00 UTC (06:00 Asia/Taipei).
+"""Vercel Cron handler — runs once per day at 23:30 UTC (07:30 Asia/Taipei).
 
 Vercel invokes this as a GET with `Authorization: Bearer ${CRON_SECRET}`.
 We fetch the watchlist from Notion, batch-fetch prices from Yahoo, add the

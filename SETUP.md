@@ -171,9 +171,9 @@ help          → 顯示說明
 
 ## 常見問題
 
-**Q: LINE 沒收到 6am 推播**
-- 確認 Vercel **Cron** 分頁顯示 next run 是台灣時間 06:00（= UTC 22:00）。
-- Hobby plan 的 cron 偶爾會延遲幾分鐘，正常現象。
+**Q: LINE 沒收到早上的推播**
+- 確認 Vercel **Cron** 分頁顯示 next run 是台灣時間 07:30（= UTC 23:30）。
+- Hobby plan 的 cron 不保證準點，可能在指定的那個小時內任何時間觸發（07:00–07:59），正常現象。
 - 看 Vercel logs，搜尋 `cron` — 應該看到 GET `/api/cron` 的成功紀錄。
 
 **Q: Webhook 一直 verify failed**

@@ -1,12 +1,12 @@
 # us_stock_bot
 
-每天台灣時間 06:00 把美股 watchlist 的現價、漲跌幅、盤前/盤後價格推到你的 LINE。
+每天台灣時間 07:30 左右把美股 watchlist 的現價、漲跌幅、盤前/盤後價格推到你的 LINE。
 可以在 LINE 對話視窗用「加 NVDA」、「刪 TSLA」、「list」直接管理清單。
 
 ## 架構
 
 ```
-Vercel Cron (22:00 UTC = 06:00 TW)
+Vercel Cron (23:30 UTC = 07:30 TW)
         ↓
    /api/cron.py  ──▶ Notion (讀 watchlist)
                 ──▶ Yahoo Finance chart API (平行抓 15 個 workers)
@@ -32,7 +32,7 @@ LINE 訊息進來
 ```
 us_stock_bot/
 ├── api/
-│   ├── cron.py          # 每天 6am 觸發的 handler
+│   ├── cron.py          # 每天 7:30am 觸發的 handler
 │   └── webhook.py       # LINE webhook
 ├── lib/
 │   ├── config.py        # 讀環境變數
@@ -61,10 +61,10 @@ us_stock_bot/
 |---|---|---|---|
 | 🟢 平靜 | VIX < 20，且 GEX 為正 | 約 2% | 照常 |
 | 🟡 留意 | VIX 20–30，或 GEX 為負 | 約 9% | 約 6 成 |
-| 🔴 高波動 | VIX ≥ 30，或 VIX ≥ 20 且 GEX 為負 | 約 28% | 約 3 成 |
+| 🔴 高波動 | VIX ≥ 30，或 VIX ≥ 20 且 GEX 為負 | 約 27% | 約 3 成 |
 
 - 機率與部位是 S&P 500 在 2018–2026 的歷史回測，不保證未來。
-- GEX 檔案約在紐約時間 18:00 更新，冬令時間會晚於推播，所以常是前一個交易日的值（括號內為資料日期）。回測用前一日 GEX 的結果幾乎相同。
+- GEX 檔案約在紐約時間 18:00 更新（台灣冬令 07:00、夏令 06:00），推播排在之後。萬一還沒更新，會用前一個交易日的值，回測結果幾乎相同。訊息括號內是資料日期。
 - GEX 抓不到或超過 7 天沒更新時，只用 VIX 判斷；VIX 也抓不到時不給燈號，清單照常推送。
 
 ## 本地測試
