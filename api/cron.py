@@ -1,8 +1,8 @@
-"""Vercel Cron handler — runs once per day at 22:00 UTC (06:00 Asia/Taipei).
+"""Vercel Cron handler — runs once per day at 23:30 UTC (07:30 Asia/Taipei).
 
 Vercel invokes this as a GET with `Authorization: Bearer ${CRON_SECRET}`.
-We fetch the watchlist from Notion, batch-fetch prices from Yahoo, format
-the message, and push it to the user via LINE.
+We fetch the watchlist from Notion, batch-fetch prices from Yahoo, add the
+market volatility regime (VIX + GEX), and push the message via LINE.
 """
 from __future__ import annotations
 
@@ -20,6 +20,7 @@ from lib.config import CRON_SECRET, SKIP_WEEKDAYS_TW  # noqa: E402
 from lib.formatter import format_empty, format_watchlist  # noqa: E402
 from lib.line_api import push_text  # noqa: E402
 from lib.notion_db import get_watchlist  # noqa: E402
+from lib.regime import VIX_SYMBOL, build_regime, fetch_gex  # noqa: E402
 from lib.stock import fetch_batch  # noqa: E402
 
 
@@ -34,8 +35,10 @@ def _run() -> str:
         push_text(format_empty())
         return "pushed: empty watchlist message"
 
-    rows = fetch_batch(symbols)
-    push_text(format_watchlist(rows))
+    # VIX rides along in the same batch, so it adds no extra round of waiting.
+    *rows, vix_row = fetch_batch(symbols + [VIX_SYMBOL])
+    regime = build_regime(vix_row, fetch_gex())
+    push_text(format_watchlist(rows, regime))
     return f"pushed: {len(rows)} rows"
 
 
